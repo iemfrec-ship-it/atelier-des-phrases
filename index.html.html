@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Atelier des phrases</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+  :root {
+    --navy:#1B2A4A; --paper:#EFEBDD; --paper-line:#DDD6C0;
+    --yellow:#F2B705; --red:#B23A2E; --green:#3F6B4E; --ink:#211F1C;
+    --orange:#E07A29; --gold:#C9A227; --grey:#9C9791;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body {
+    font-family:'Work Sans',sans-serif; color:var(--ink);
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, var(--paper-line) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, var(--paper-line) 28px),
+      var(--paper);
+    min-height:100vh;
+  }
+  .header { background:var(--navy); color:var(--paper); padding:18px 20px 16px; position:relative; overflow:hidden; border-bottom:6px solid var(--yellow); }
+  .header::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(135deg, var(--yellow) 0 18px, var(--navy) 18px 36px); opacity:0.08; pointer-events:none; }
+  .header-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:relative; }
+  .header h1 { font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.04em; font-size:24px; margin:0; }
+  .header p.tagline { margin:4px 0 0; font-size:13px; opacity:0.85; }
+  .id-badge { font-family:'IBM Plex Mono',monospace; font-size:12.5px; background:var(--yellow); color:var(--ink); border:2px solid var(--ink); padding:6px 12px; }
+  .wrap { max-width:760px; margin:0 auto; padding:24px 18px 60px; }
+  .card { background:#fff; border:2px solid var(--ink); padding:24px; margin-bottom:18px; }
+  .center { text-align:center; }
+  h2 { font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.03em; font-size:19px; margin-top:0; }
+  label { display:block; font-family:'IBM Plex Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:5px; color:#555; }
+  input[type=text] { font-family:'Work Sans',sans-serif; font-size:16px; padding:10px 12px; border:2px solid var(--ink); width:100%; margin-bottom:14px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  button.action {
+    font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:0.05em; font-size:12.5px;
+    background:var(--navy); color:#fff; border:2px solid var(--ink); padding:11px 18px; cursor:pointer;
+  }
+  button.action:hover { background:var(--ink); }
+  button.action:disabled { opacity:0.4; cursor:default; }
+  button.secondary { background:#fff; color:var(--ink); }
+  button.linklike { background:none; border:none; color:var(--navy); text-decoration:underline; cursor:pointer; font-family:'Work Sans',sans-serif; font-size:13px; padding:0; }
+  .id-preview { font-family:'IBM Plex Mono',monospace; font-size:15px; background:var(--paper); border:2px dashed var(--ink); padding:10px 12px; margin-bottom:14px; }
+  .note { font-size:12px; color:#666; line-height:1.5; margin-top:16px; border-top:1px solid var(--paper-line); padding-top:12px; }
+  .error-msg { background:#f4e3e0; border:2px solid var(--red); color:var(--red); padding:10px 12px; font-size:13.5px; margin-bottom:14px; }
+  .tabs { display:flex; gap:2px; margin-bottom:0; }
+  .tab-btn { flex:1; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.05em; text-transform:uppercase; padding:11px 10px; background:#fff; border:2px solid var(--ink); border-bottom:none; cursor:pointer; }
+  .tab-btn.active { background:var(--navy); color:#fff; }
+  .wall { display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin:10px 0 4px; }
+  .brick { aspect-ratio:2/1; border:1.5px solid var(--ink); border-radius:2px; }
+  .brick.empty { background:#fff; border-style:dashed; opacity:0.5; }
+  .badge-tag { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; background:var(--ink); color:#fff; padding:4px 10px; margin-top:6px; }
+  .coffer { border:3px solid var(--ink); background:repeating-linear-gradient(45deg, var(--paper) 0 10px, #fff 10px 20px); padding:18px; text-align:center; }
+  .coffer .amount { font-family:'Oswald',sans-serif; font-size:38px; margin:6px 0 0; }
+  .coffer .amount.positive { color:var(--green); }
+  .coffer .amount.negative { color:var(--red); }
+  .coin-badge { font-family:'IBM Plex Mono',monospace; font-size:12.5px; background:#fff; color:var(--ink); border:2px solid var(--ink); padding:6px 12px; }
+  .coin-badge.negative { background:#f4e3e0; color:var(--red); border-color:var(--red); }
+  .levels-grid { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+  .level-card {
+    position:relative; border:2px solid var(--ink); background:#fff; cursor:pointer;
+    padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; text-align:left;
+  }
+  .level-card:hover { background:var(--paper); }
+  .level-card .lc-title { font-family:'Oswald',sans-serif; font-size:15.5px; text-transform:uppercase; letter-spacing:0.02em; margin:0 0 3px; }
+  .level-card .lc-desc { font-size:12.5px; color:#666; margin:0; }
+  .level-card .lc-side { flex-shrink:0; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; }
+  .level-card .lc-dot { width:11px; height:11px; border-radius:50%; margin:0 auto 4px; border:1.5px solid var(--ink); }
+  .exo-top { display:flex; justify-content:space-between; align-items:center; font-family:'IBM Plex Mono',monospace; font-size:12px; margin-bottom:14px; }
+  .prompt { font-size:19px; line-height:1.8; margin:6px 0 20px; }
+  .tag { display:inline-flex; align-items:center; font-family:'IBM Plex Mono',monospace; font-size:15px; padding:6px 10px; margin:3px 4px 3px 0; background:#fff; border:2px solid var(--ink); border-radius:3px; cursor:pointer; user-select:none; }
+  .tag:hover { background:var(--yellow); }
+  .tag.q { background:var(--navy); color:#fff; }
+  .answer-zone { min-height:52px; border:2px dashed var(--ink); padding:10px; margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:center; }
+  .choice-row { display:block; width:100%; text-align:left; font-family:'Work Sans',sans-serif; font-size:15.5px; padding:12px 14px; margin-bottom:8px; background:#fff; border:2px solid var(--ink); cursor:pointer; }
+  .choice-row:hover { background:var(--paper); }
+  .choice-row.picked-ok { border-color:var(--green); background:#e3ede4; }
+  .choice-row.picked-ko { border-color:var(--red); background:#f4e3e0; }
+  .feedback { margin-top:14px; padding:10px 14px; border:2px solid var(--ink); font-size:14px; }
+  .feedback.ok { background:#e3ede4; border-color:var(--green); color:var(--green); }
+  .feedback.ko { background:#f4e3e0; border-color:var(--red); color:var(--red); }
+  table.stu { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+  table.stu th, table.stu td { border:1px solid var(--paper-line); padding:7px 8px; text-align:left; }
+  table.stu th { font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; background:var(--paper); }
+  .footer-link { text-align:center; margin-top:20px; }
+  .rgpd-box { font-size:14px; line-height:1.7; }
+  .rgpd-box ul { padding-left:20px; }
+  .rgpd-box li { margin-bottom:10px; }
+  .home-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .warn-banner { background:#fdf3d9; border:2px solid var(--yellow); padding:10px 14px; font-size:13px; margin-bottom:18px; }
+  table.res { width:100%; border-collapse:collapse; font-size:13.5px; margin-top:10px; }
+  table.res th, table.res td { border:1px solid var(--paper-line); padding:8px 9px; text-align:left; }
+  table.res th { font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; background:var(--paper); }
+  @media print {
+    .header, .footer-link, .no-print { display:none !important; }
+    body { background:#fff; }
+    .card { border:1px solid #000; }
+  }
+  .fab-help {
+    position:fixed; bottom:22px; right:22px; width:54px; height:54px; border-radius:50%;
+    background:var(--navy); color:#fff; border:2px solid var(--ink); font-family:'Oswald',sans-serif;
+    font-size:24px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,0.35); z-index:500;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .fab-help:hover { background:var(--ink); }
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.55); display:none;
+    align-items:center; justify-content:center; z-index:1000; padding:20px;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal-box {
+    background:#fff; border:3px solid var(--ink); max-width:540px; width:100%;
+    max-height:82vh; overflow-y:auto; padding:22px 24px; position:relative;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="modal-overlay" id="helpModal">
+  <div class="modal-box" id="helpModalContent"></div>
+</div>
+<script>
+const MODE1_DATA = [{"level":1,"items":[{"tokens":["I","work","in","an","office"]},{"tokens":["She","speaks","English"]},{"tokens":["He","answers","the","phone"]},{"tokens":["We","help","our","customers"]},{"tokens":["They","work","together"]},{"tokens":["My","manager","is","friendly"]},{"tokens":["The","company","sells","products"]},{"tokens":["I","write","emails","every","day"]},{"tokens":["She","starts","work","at","8","a.m"]},{"tokens":["He","wears","a","uniform"]},{"tokens":["We","use","computers","every","day"]},{"tokens":["They","finish","work","at","5","p.m"]},{"tokens":["The","receptionist","welcomes","visitors"]},{"tokens":["I","like","my","job"]},{"tokens":["My","colleagues","work","hard"]}]},{"level":2,"items":[{"tokens":["I","answer","customer","emails","every","morning"]},{"tokens":["She","manages","the","recruitment","process"]},{"tokens":["We","work","in","an","international","company"]},{"tokens":["They","attend","weekly","team","meetings"]},{"tokens":["He","prepares","monthly","reports"]},{"tokens":["The","security","officer","checks","visitors'","ID","cards"]},{"tokens":["My","manager","gives","clear","instructions"]},{"tokens":["Employees","follow","the","company","rules"]},{"tokens":["The","HR","department","organizes","training","sessions"]},{"tokens":["Our","team","communicates","with","clients","every","day"]},{"tokens":["The","receptionist","welcomes","visitors"]},{"tokens":["We","use","Microsoft","Teams","for","online","meetings"]},{"tokens":["The","company","offers","flexible","working","hours"]},{"tokens":["He","reports","every","incident","to","his","supervisor"]},{"tokens":["I","enjoy","working","with","my","colleagues"]}]},{"level":3,"items":[{"tokens":["I","don't","work","on","Sundays"]},{"tokens":["She","doesn't","speak","Spanish"]},{"tokens":["He","doesn't","answer","the","phone"]},{"tokens":["We","don't","work","at","night"]},{"tokens":["They","don't","wear","uniforms"]},{"tokens":["My","manager","doesn't","arrive","late"]},{"tokens":["The","company","doesn't","sell","food"]},{"tokens":["I","don't","write","letters"]},{"tokens":["She","doesn't","start","work","at","6","a.m"]},{"tokens":["He","doesn't","use","a","laptop"]},{"tokens":["We","don't","have","meetings","every","day"]},{"tokens":["They","don't","finish","work","at","3","p.m"]},{"tokens":["The","receptionist","doesn't","open","the","office","on","Saturday"]},{"tokens":["I","don't","like","coffee"]},{"tokens":["My","colleagues","don't","work","on","weekends"]}]},{"level":4,"items":[{"tokens":["Do","you","work","in","a","company","?"]},{"tokens":["Do","you","speak","English","?"]},{"tokens":["Does","he","work","every","day","?"]},{"tokens":["Does","she","answer","the","phone","?"]},{"tokens":["Do","we","start","at","8","a.m.","?"]},{"tokens":["Do","they","finish","at","5","p.m.","?"]},{"tokens":["Do","you","write","emails","?"]},{"tokens":["Do","you","help","customers","?"]},{"tokens":["Does","he","wear","a","badge","?"]},{"tokens":["Does","she","use","a","computer","?"]},{"tokens":["Do","we","have","a","meeting","today","?"]},{"tokens":["Do","they","follow","the","rules","?"]},{"tokens":["Does","the","manager","check","the","reports","?"]},{"tokens":["Does","the","receptionist","welcome","visitors","?"]},{"tokens":["Do","employees","work","as","a","team","?"]}]},{"level":5,"items":[{"tokens":["The","secretary","types","letters","every","morning"]},{"tokens":["We","don't","wear","suits","on","Fridays"]},{"tokens":["Does","your","company","offer","training","courses","?"]},{"tokens":["My","boss","arrives","early","every","day"]},{"tokens":["I","don't","answer","personal","calls","at","work"]},{"tokens":["Do","the","employees","take","a","lunch","break","?"]},{"tokens":["The","security","guard","opens","the","gate","at","7","a.m"]},{"tokens":["She","doesn't","work","from","home"]},{"tokens":["Does","he","drive","a","company","car","?"]},{"tokens":["Our","customers","buy","products","online"]},{"tokens":["They","don't","attend","every","meeting"]},{"tokens":["Do","you","receive","many","emails","?"]},{"tokens":["The","HR","manager","interviews","new","candidates"]},{"tokens":["My","colleagues","don't","speak","German"]},{"tokens":["Does","the","cleaner","finish","at","6","p.m.","?"]},{"tokens":["We","prepare","the","meeting","room","every","Monday"]},{"tokens":["The","receptionist","doesn't","work","on","Sundays"]},{"tokens":["Do","visitors","sign","the","register","?"]},{"tokens":["He","reads","the","company","newsletter","every","week"]},{"tokens":["I","don't","forget","my","ID","badge"]}]},{"level":6,"items":[{"tokens":["I","worked","in","a","shop","last","year"]},{"tokens":["She","answered","the","phone","yesterday"]},{"tokens":["He","arrived","at","8","a.m.","this","morning"]},{"tokens":["We","visited","a","company","last","week"]},{"tokens":["They","finished","the","project","on","Monday"]},{"tokens":["I","sent","an","email","to","my","manager"]},{"tokens":["She","helped","a","customer","yesterday"]},{"tokens":["He","checked","the","documents","carefully"]},{"tokens":["We","attended","a","meeting","last","Friday"]},{"tokens":["They","followed","the","safety","rules"]},{"tokens":["I","received","a","message","from","my","colleague"]},{"tokens":["She","prepared","a","report","for","her","boss"]},{"tokens":["He","opened","the","door","for","the","visitors"]},{"tokens":["We","cleaned","the","office","after","work"]},{"tokens":["The","company","started","a","new","project","last","month"]}]},{"level":7,"items":[{"tokens":["I","didn't","watch","TV","yesterday"]},{"tokens":["She","didn't","go","to","school","last","Monday"]},{"tokens":["He","didn't","play","football","last","weekend"]},{"tokens":["We","didn't","visit","our","friends","last","summer"]},{"tokens":["They","didn't","buy","a","new","car"]},{"tokens":["I","didn't","eat","breakfast","this","morning"]},{"tokens":["She","didn't","listen","to","music","yesterday","evening"]},{"tokens":["He","didn't","call","his","parents","last","night"]},{"tokens":["We","didn't","travel","during","the","holidays"]},{"tokens":["They","didn't","see","the","movie"]},{"tokens":["I","didn't","understand","the","question"]},{"tokens":["She","didn't","finish","her","homework"]},{"tokens":["He","didn't","open","the","window"]},{"tokens":["We","didn't","take","the","bus"]},{"tokens":["They","didn't","arrive","on","time"]}]},{"level":8,"items":[{"tokens":["Did","you","watch","the","movie","yesterday","?"]},{"tokens":["Did","she","go","to","work","last","Monday","?"]},{"tokens":["Did","he","call","his","manager","yesterday","?"]},{"tokens":["Did","they","visit","the","company","last","week","?"]},{"tokens":["Did","you","finish","your","homework","?"]},{"tokens":["Did","she","send","the","email","this","morning","?"]},{"tokens":["Did","he","check","the","documents","?"]},{"tokens":["Did","we","have","a","meeting","yesterday","?"]},{"tokens":["Did","they","follow","the","instructions","?"]},{"tokens":["Did","you","receive","the","message","?"]},{"tokens":["Did","the","customer","buy","the","product","?"]},{"tokens":["Did","the","receptionist","welcome","the","visitors","?"]},{"tokens":["Did","your","colleague","help","you","?"]},{"tokens":["Did","the","security","guard","check","the","entrance","?"]},{"tokens":["Did","the","company","organize","a","training","session","?"]}]},{"level":9,"items":[{"tokens":["I","work","in","a","restaurant"]},{"tokens":["She","didn't","call","her","friend","yesterday"]},{"tokens":["Do","they","speak","English","at","work","?"]},{"tokens":["He","visited","London","last","year"]},{"tokens":["We","don't","play","tennis","on","Sundays"]},{"tokens":["Did","you","finish","the","project","?"]},{"tokens":["My","brother","watches","TV","every","evening"]},{"tokens":["They","didn't","buy","a","new","phone"]},{"tokens":["Does","she","like","chocolate","?"]},{"tokens":["I","studied","English","at","school"]},{"tokens":["He","doesn't","drive","to","work"]},{"tokens":["Did","they","enjoy","their","holidays","?"]},{"tokens":["The","company","sells","products","online"]},{"tokens":["She","didn't","understand","the","question"]},{"tokens":["Do","you","usually","get","up","early","?"]},{"tokens":["We","travelled","to","Spain","last","summer"]},{"tokens":["The","security","guard","checks","the","entrance","every","morning"]},{"tokens":["Did","he","send","the","email","yesterday","?"]},{"tokens":["I","don't","eat","meat"]},{"tokens":["They","worked","in","a","hotel","last","year"]}]},{"level":10,"items":[{"tokens":["I","won't","call","you","tomorrow"]},{"tokens":["She","won't","start","a","new","job","next","month"]},{"tokens":["He","won't","help","his","colleagues"]},{"tokens":["We","won't","visit","London","next","summer"]},{"tokens":["They","won't","organize","a","meeting","next","week"]},{"tokens":["I","won't","send","an","email","this","evening"]},{"tokens":["She","won't","learn","English","this","year"]},{"tokens":["The","company","won't","open","a","new","office"]},{"tokens":["He","won't","buy","a","new","computer"]},{"tokens":["We","won't","have","a","meeting","on","Monday"]},{"tokens":["I","am","not","going","to","study","tonight"]},{"tokens":["She","isn't","going","to","travel","next","year"]},{"tokens":["He","isn't","going","to","change","his","job"]},{"tokens":["They","aren't","going","to","prepare","a","presentation"]},{"tokens":["We","aren't","going","to","move","to","a","new","house"]}]},{"level":11,"items":[{"tokens":["I","won't","forget","your","birthday"]},{"tokens":["She","won't","arrive","late","tomorrow"]},{"tokens":["He","won't","take","the","train","this","morning"]},{"tokens":["We","won't","watch","TV","tonight"]},{"tokens":["They","won't","play","outside","because","of","the","rain"]},{"tokens":["I","won't","buy","this","product"]},{"tokens":["She","won't","answer","the","phone","during","the","meeting"]},{"tokens":["He","won't","join","the","team","next","year"]},{"tokens":["We","won't","change","our","plans"]},{"tokens":["The","manager","won't","cancel","the","meeting"]},{"tokens":["I'm","not","going","to","cook","tonight"]},{"tokens":["She","isn't","going","to","buy","a","new","car"]},{"tokens":["He","isn't","going","to","apply","for","this","job"]},{"tokens":["They","aren't","going","to","spend","their","holidays","abroad"]},{"tokens":["We","aren't","going","to","use","this","computer","anymore"]}]},{"level":12,"items":[{"tokens":["Will","you","visit","your","family","next","weekend","?"]},{"tokens":["Is","she","going","to","start","a","new","job","next","month","?"]},{"tokens":["Will","he","call","you","tomorrow","?"]},{"tokens":["Are","they","going","to","organize","a","meeting","next","week","?"]},{"tokens":["Will","we","finish","the","project","on","time","?"]},{"tokens":["Is","your","manager","going","to","attend","the","conference","?"]},{"tokens":["Will","the","company","hire","new","employees","?"]},{"tokens":["Are","you","going","to","buy","a","new","computer","?"]},{"tokens":["Will","she","send","the","email","this","afternoon","?"]},{"tokens":["Are","they","going","to","travel","abroad","this","summer","?"]},{"tokens":["Will","he","help","his","colleagues","with","this","task","?"]},{"tokens":["Is","the","team","going","to","prepare","a","presentation","?"]},{"tokens":["Will","you","come","to","the","party","tonight","?"]},{"tokens":["Are","we","going","to","visit","London","next","year","?"]},{"tokens":["Will","the","customer","accept","the","offer","?"]}]},{"level":13,"items":[{"tokens":["I","will","call","my","friend","tomorrow"]},{"tokens":["She","isn't","going","to","buy","a","new","computer"]},{"tokens":["Will","they","visit","their","grandparents","this","weekend","?"]},{"tokens":["He","is","going","to","start","a","new","course","next","month"]},{"tokens":["We","won't","travel","during","the","holidays"]},{"tokens":["Are","you","going","to","watch","a","film","tonight","?"]},{"tokens":["The","company","will","open","a","new","office","next","year"]},{"tokens":["They","aren't","going","to","change","their","plans"]},{"tokens":["Will","your","manager","send","the","email","today","?"]},{"tokens":["I","am","going","to","prepare","dinner","this","evening"]},{"tokens":["She","won't","come","to","the","party","tomorrow"]},{"tokens":["Is","he","going","to","apply","for","this","job","?"]},{"tokens":["We","will","organize","a","meeting","next","week"]},{"tokens":["They","are","not","going","to","move","house"]},{"tokens":["Will","the","teacher","explain","the","lesson","again","?"]},{"tokens":["He","is","going","to","buy","a","new","car"]},{"tokens":["I","won't","use","my","phone","during","the","meeting"]},{"tokens":["Are","they","going","to","travel","abroad","this","summer","?"]},{"tokens":["The","team","will","finish","the","project","soon"]},{"tokens":["We","aren't","going","to","watch","TV","tonight"]}]},{"level":14,"items":[{"tokens":["I","would","like","to","visit","London"]},{"tokens":["She","would","like","to","learn","English"]},{"tokens":["He","would","like","to","buy","a","new","computer"]},{"tokens":["We","would","like","to","organize","a","meeting"]},{"tokens":["They","would","like","to","travel","abroad"]},{"tokens":["I","would","like","to","work","in","a","big","company"]},{"tokens":["She","would","like","to","speak","with","the","manager"]},{"tokens":["He","would","like","to","apply","for","this","job"]},{"tokens":["We","would","like","to","improve","our","skills"]},{"tokens":["They","would","like","to","open","a","new","shop"]},{"tokens":["I","would","like","to","have","a","coffee,","please"]},{"tokens":["She","would","like","to","join","the","team"]},{"tokens":["He","would","like","to","become","a","security","officer"]},{"tokens":["We","would","like","to","receive","more","information"]},{"tokens":["The","customer","would","like","to","know","the","price"]}]},{"level":15,"items":[{"tokens":["I","wouldn't","like","to","work","at","night"]},{"tokens":["She","wouldn't","like","to","change","her","job"]},{"tokens":["He","wouldn't","like","to","travel","alone"]},{"tokens":["We","wouldn't","like","to","cancel","the","meeting"]},{"tokens":["They","wouldn't","like","to","wait","too","long"]},{"tokens":["I","wouldn't","like","to","miss","this","opportunity"]},{"tokens":["She","wouldn't","like","to","speak","in","front","of","many","people"]},{"tokens":["He","wouldn't","like","to","work","in","a","noisy","place"]},{"tokens":["We","wouldn't","like","to","lose","this","customer"]},{"tokens":["They","wouldn't","like","to","move","to","another","city"]},{"tokens":["I","wouldn't","like","to","order","this","product"]},{"tokens":["She","wouldn't","like","to","arrive","late"]},{"tokens":["He","wouldn't","like","to","forget","the","appointment"]},{"tokens":["We","wouldn't","like","to","make","a","mistake"]},{"tokens":["The","customer","wouldn't","like","to","pay","more"]}]},{"level":16,"items":[{"tokens":["Would","you","like","to","have","a","coffee","?"]},{"tokens":["Would","you","like","to","visit","London","?"]},{"tokens":["Would","she","like","to","join","the","team","?"]},{"tokens":["Would","he","like","to","apply","for","this","job","?"]},{"tokens":["Would","they","like","to","attend","the","meeting","?"]},{"tokens":["Would","you","like","to","learn","English","?"]},{"tokens":["Would","we","like","to","organize","a","new","project","?"]},{"tokens":["Would","your","manager","like","to","discuss","this","problem","?"]},{"tokens":["Would","the","customer","like","to","receive","more","information","?"]},{"tokens":["Would","she","like","to","speak","with","the","director","?"]},{"tokens":["Would","he","like","to","buy","a","new","computer","?"]},{"tokens":["Would","you","like","to","work","abroad","?"]},{"tokens":["Would","they","like","to","change","their","plans","?"]},{"tokens":["Would","the","company","like","to","hire","new","employees","?"]},{"tokens":["Would","you","like","to","make","a","reservation","?"]}]},{"level":17,"items":[{"tokens":["I","would","like","to","visit","New","York"]},{"tokens":["She","wouldn't","like","to","work","on","weekends"]},{"tokens":["Would","you","like","to","have","a","coffee","?"]},{"tokens":["He","would","like","to","learn","a","new","language"]},{"tokens":["We","wouldn't","like","to","change","our","plans"]},{"tokens":["Would","they","like","to","join","the","project","?"]},{"tokens":["The","customer","would","like","to","receive","more","information"]},{"tokens":["She","wouldn't","like","to","speak","in","public"]},{"tokens":["Would","he","like","to","apply","for","this","job","?"]},{"tokens":["I","would","like","to","improve","my","English"]},{"tokens":["They","wouldn't","like","to","wait","too","long"]},{"tokens":["Would","you","like","to","order","a","meal","?"]},{"tokens":["The","manager","would","like","to","organize","a","meeting"]},{"tokens":["He","wouldn't","like","to","miss","the","opportunity"]},{"tokens":["Would","the","company","like","to","hire","new","employees","?"]},{"tokens":["We","would","like","to","travel","abroad"]},{"tokens":["She","wouldn't","like","to","move","to","another","city"]},{"tokens":["Would","they","like","to","attend","the","conference","?"]},{"tokens":["I","would","like","to","buy","a","new","computer"]},{"tokens":["Would","your","colleague","like","to","help","you","?"]}]},{"level":18,"items":[{"tokens":["My","sister","has","a","beautiful","smile"]},{"tokens":["We","bought","a","new","table","yesterday"]},{"tokens":["He","lives","in","a","small","apartment"]},{"tokens":["She","wears","a","blue","dress","every","Friday"]},{"tokens":["They","adopted","a","young","cat"]},{"tokens":["I","need","a","clean","towel"]},{"tokens":["The","teacher","gave","us","an","easy","exercise"]},{"tokens":["He","drives","an","expensive","car"]},{"tokens":["We","stayed","in","a","comfortable","hotel"]},{"tokens":["She","found","an","old","photo","in","a","box"]},{"tokens":["They","work","in","a","busy","restaurant"]},{"tokens":["I","have","a","wonderful","family"]},{"tokens":["He","bought","a","black","backpack"]},{"tokens":["We","visited","an","amazing","museum"]},{"tokens":["She","has","long","brown","hair"]},{"tokens":["The","children","played","with","a","friendly","dog"]},{"tokens":["I","need","a","sharp","pencil"]},{"tokens":["He","wears","a","white","shirt","to","work"]},{"tokens":["They","live","in","a","quiet","village"]},{"tokens":["We","watched","an","exciting","football","match"]}]},{"level":19,"items":[{"tokens":["I","have","a","red","car"]},{"tokens":["She","lives","in","a","beautiful","city"]},{"tokens":["He","works","in","a","large","company"]},{"tokens":["We","use","a","new","computer","at","work"]},{"tokens":["They","read","an","interesting","book"]},{"tokens":["She","is","a","young","teacher"]},{"tokens":["I","wear","a","black","jacket"]},{"tokens":["He","has","a","small","dog"]},{"tokens":["We","work","in","a","modern","office"]},{"tokens":["They","have","a","comfortable","house"]},{"tokens":["She","is","a","friendly","person"]},{"tokens":["He","drives","a","fast","car"]},{"tokens":["I","do","a","difficult","exercise"]},{"tokens":["The","company","has","a","successful","project"]},{"tokens":["She","works","in","an","old","building"]},{"tokens":["He","has","a","dangerous","job"]},{"tokens":["We","take","a","long","journey","every","year"]},{"tokens":["They","use","a","useful","tool"]},{"tokens":["I","live","in","a","clean","room"]},{"tokens":["The","company","offers","a","good","service"]}]},{"level":20,"items":[{"tokens":["I","often","play","football","after","school"]},{"tokens":["She","always","helps","her","friends"]},{"tokens":["He","usually","gets","up","at","7","a.m"]},{"tokens":["We","sometimes","watch","movies","on","weekends"]},{"tokens":["They","never","eat","fast","food"]},{"tokens":["I","rarely","use","my","phone","in","the","evening"]},{"tokens":["She","often","reads","books","before","bed"]},{"tokens":["He","always","arrives","on","time"]},{"tokens":["We","usually","have","lunch","at","home"]},{"tokens":["They","sometimes","go","to","the","cinema"]},{"tokens":["I","never","drink","coffee","in","the","morning"]},{"tokens":["She","rarely","watches","television"]},{"tokens":["He","often","listens","to","music"]},{"tokens":["We","always","clean","our","room"]},{"tokens":["They","usually","travel","during","the","holidays"]},{"tokens":["I","sometimes","cook","dinner","for","my","family"]},{"tokens":["She","never","forgets","her","homework"]},{"tokens":["He","rarely","plays","video","games"]},{"tokens":["We","often","visit","our","grandparents"]},{"tokens":["They","are","always","happy","together"]}]},{"level":21,"items":[{"tokens":["I","often","play","football","after","school"]},{"tokens":["She","always","helps","her","friends"]},{"tokens":["He","usually","gets","up","early","in","the","morning"]},{"tokens":["We","sometimes","watch","films","at","home"]},{"tokens":["They","never","eat","vegetables"]},{"tokens":["I","rarely","use","my","phone","during","class"]},{"tokens":["She","often","reads","books","in","the","evening"]},{"tokens":["He","always","arrives","on","time"]},{"tokens":["We","usually","have","lunch","at","noon"]},{"tokens":["They","sometimes","go","shopping","on","Saturdays"]},{"tokens":["I","never","drink","coffee","before","breakfast"]},{"tokens":["She","rarely","watches","TV","at","night"]},{"tokens":["He","often","listens","to","music","after","work"]},{"tokens":["We","always","clean","our","bedroom"]},{"tokens":["They","usually","travel","during","the","summer","holidays"]},{"tokens":["I","sometimes","cook","dinner","for","my","family"]},{"tokens":["She","never","forgets","her","homework"]},{"tokens":["He","rarely","plays","computer","games"]},{"tokens":["We","often","visit","our","grandparents"]},{"tokens":["They","are","always","happy","together"]}]}];
+const LEVEL_INFO = [{"id":1,"title":"Présent simple — Affirmatif (1)","category":"tense","tense":"present","forms":["affirmative"]},{"id":2,"title":"Présent simple — Affirmatif (2)","category":"tense","tense":"present","forms":["affirmative"]},{"id":3,"title":"Présent simple — Négatif","category":"tense","tense":"present","forms":["negative"]},{"id":4,"title":"Présent simple — Interrogatif","category":"tense","tense":"present","forms":["interrogative"]},{"id":5,"title":"Présent simple — Toutes formes","category":"tense","tense":"present","forms":["affirmative","negative","interrogative"]},{"id":6,"title":"Prétérit — Affirmatif","category":"tense","tense":"past","forms":["affirmative"]},{"id":7,"title":"Prétérit — Négatif","category":"tense","tense":"past","forms":["negative"]},{"id":8,"title":"Prétérit — Interrogatif","category":"tense","tense":"past","forms":["interrogative"]},{"id":9,"title":"Présent & prétérit — Toutes formes","category":"tense","tense":"mixed","mixedTenses":["present","past"],"forms":["affirmative","negative","interrogative"]},{"id":10,"title":"Will / going to — Affirmatif","category":"future_modal","forms":["affirmative"]},{"id":11,"title":"Will / going to — Négatif","category":"future_modal","forms":["negative"]},{"id":12,"title":"Will / going to — Interrogatif","category":"future_modal","forms":["interrogative"]},{"id":13,"title":"Will / going to — Toutes formes","category":"future_modal","forms":["affirmative","negative","interrogative"]},{"id":14,"title":"Would like to — Affirmatif","category":"would_like","forms":["affirmative"]},{"id":15,"title":"Would like to — Négatif","category":"would_like","forms":["negative"]},{"id":16,"title":"Would like to — Interrogatif","category":"would_like","forms":["interrogative"]},{"id":17,"title":"Would like to — Toutes formes","category":"would_like","forms":["affirmative","negative","interrogative"]},{"id":18,"title":"Place des adjectifs (1)","category":"adjective"},{"id":19,"title":"Place des adjectifs (2)","category":"adjective"},{"id":20,"title":"Adverbes de fréquence (1)","category":"frequency"},{"id":21,"title":"Adverbes de fréquence (2)","category":"frequency"}];
+const CLASS_CODE = "ATELIER2627";
+const TEACHER_CODE = "0504";
+const LEVELS = LEVEL_INFO.length;
+
+/* ---------- état (mémoire uniquement, rien n'est enregistré) ---------- */
+function freshProgress(id) {
+  return { id, mode1: {} };
+}
+
+let state = {
+  screen: "login",
+  studentId: null,
+  progress: null,
+  resultsLog: [],
+  coins: 0,
+  levelStartCoins: 0,
+  mode: "mode1",
+  level: null,
+  items: [],
+  idx: 0,
+  correctCount: 0,
+  exState: null,
+};
+
+const app = document.getElementById("app");
+
+function tierColor(pct) {
+  if (pct >= 100) return "var(--gold)";
+  if (pct >= 80) return "var(--green)";
+  if (pct >= 60) return "var(--yellow)";
+  if (pct >= 40) return "var(--orange)";
+  return "var(--grey)";
+}
+function badgeFor(levelsValidated) {
+  if (levelsValidated >= 15) return "Maître Artisan";
+  if (levelsValidated >= 7) return "Compagnon";
+  return "Apprenti";
+}
+function levelInfo(id) { return LEVEL_INFO.find(l => l.id === id); }
+function levelBest(progress, mode, level) {
+  return progress[mode] && progress[mode][level] ? progress[mode][level].best : null;
+}
+function levelAttempted(progress, mode, level) {
+  return !!(progress[mode] && progress[mode][level]);
+}
+function levelsValidatedCount(progress) {
+  let n = 0;
+  for (let l = 1; l <= LEVELS; l++) { if (levelBest(progress,"mode1",l) !== null && levelBest(progress,"mode1",l) >= 50) n++; }
+  return n;
+}
+function coinBadgeHtml() {
+  return `<div class="coin-badge ${state.coins < 0 ? 'negative' : ''}">🪙 ${state.coins >= 0 ? '+' : ''}${state.coins}</div>`;
+}
+
+/* ---------- fiche de rappel (règles adaptées au niveau) ---------- */
+function buildRecapRules(info) {
+  const rules = [];
+  const forms = info.forms || [];
+  const addTenseRules = (tense) => {
+    if (tense === "present") {
+      rules.push("Affirmatif : sujet + verbe (+ -s à la 3ᵉ personne du singulier : he/she) + complément.");
+      if (forms.includes("negative")) rules.push("Négatif : sujet + don't / doesn't + verbe (sans -s) + complément.");
+      if (forms.includes("interrogative")) rules.push("Interrogatif : Do / Does + sujet + verbe (sans -s) + complément + ?");
+    } else if (tense === "past") {
+      rules.push("Affirmatif : sujet + verbe au passé (-ed ou forme irrégulière) + complément.");
+      if (forms.includes("negative")) rules.push("Négatif : sujet + didn't + verbe à la base (sans -ed) + complément.");
+      if (forms.includes("interrogative")) rules.push("Interrogatif : Did + sujet + verbe à la base + complément + ?");
+    }
+  };
+  if (info.category === "tense") {
+    if (info.tense === "mixed") (info.mixedTenses || ["present","past"]).forEach(addTenseRules);
+    else addTenseRules(info.tense);
+    if (forms.includes("interrogative")) rules.push('Le point d\'interrogation "?" est un mot à part entière : il se place tout seul, à la toute fin.');
+  } else if (info.category === "future_modal") {
+    rules.push("Affirmatif : sujet + will + verbe de base + complément, OU sujet + am/is/are + going to + verbe de base + complément.");
+    if (forms.includes("negative")) rules.push("Négatif : sujet + won't + verbe de base, OU sujet + am not / isn't / aren't + going to + verbe de base.");
+    if (forms.includes("interrogative")) rules.push("Interrogatif : Will + sujet + verbe de base + ? , OU Am/Is/Are + sujet + going to + verbe de base + ?");
+    if (forms.includes("interrogative")) rules.push('Le point d\'interrogation "?" est un mot à part entière : il se place tout seul, à la toute fin.');
+  } else if (info.category === "would_like") {
+    rules.push("Affirmatif : sujet + would like to + verbe de base + complément.");
+    if (forms.includes("negative")) rules.push("Négatif : sujet + wouldn't like to + verbe de base + complément.");
+    if (forms.includes("interrogative")) rules.push("Interrogatif : Would + sujet + like to + verbe de base + complément + ?");
+    if (forms.includes("interrogative")) rules.push('Le point d\'interrogation "?" est un mot à part entière : il se place tout seul, à la toute fin.');
+  } else if (info.category === "adjective") {
+    rules.push("L'adjectif se place TOUJOURS avant le nom : a/an/the + adjectif + nom (jamais après, contrairement au français).");
+    rules.push("Un seul adjectif possible entre le déterminant et le nom dans ces phrases : repère bien le nom qu'il décrit.");
+  } else if (info.category === "frequency") {
+    rules.push("L'adverbe de fréquence (always, usually, often, sometimes, rarely, never) se place avant le verbe : sujet + adverbe + verbe + complément.");
+    rules.push("Exception : avec le verbe 'to be' (am/is/are), l'adverbe se place APRÈS : par exemple 'They are always happy'.");
+  }
+  return rules;
+}
+function recapContentHtml(level) {
+  const info = levelInfo(level);
+  const rules = buildRecapRules(info);
+  return `
+    <h2>${info.title} — ce qu'il faut savoir</h2>
+    <ul style="padding-left:20px; font-size:14px; line-height:1.7;">
+      ${rules.map(r => `<li>${r}</li>`).join("")}
+    </ul>
+  `;
+}
+function fabHtml() {
+  return `<button class="fab-help" onclick="openHelp()" title="Rappel des règles">?</button>`;
+}
+function openHelp() {
+  document.getElementById("helpModalContent").innerHTML = recapContentHtml(state.level) +
+    `<button class="action" style="margin-top:16px;" onclick="closeHelp()">Fermer</button>`;
+  document.getElementById("helpModal").classList.add("open");
+}
+function closeHelp() {
+  document.getElementById("helpModal").classList.remove("open");
+}
+
+function render() {
+  if (state.screen === "login") return renderLogin();
+  if (state.screen === "teacherLogin") return renderTeacherLogin();
+  if (state.screen === "teacher") return renderTeacher();
+  if (state.screen === "home") return renderHome();
+  if (state.screen === "levels") return renderLevels();
+  if (state.screen === "levelIntro") return renderLevelIntro();
+  if (state.screen === "exercise") return renderExercise();
+  if (state.screen === "recap") return renderRecap();
+  if (state.screen === "results") return renderResults();
+  if (state.screen === "rgpd") return renderRgpd();
+}
+
+/* ---------- écran : connexion élève ---------- */
+function renderLogin() {
+  app.innerHTML = `
+    <div class="header"><div class="header-row"><div>
+      <h1>L'Atelier des phrases</h1>
+    </div></div></div>
+    <div class="wrap">
+      <div class="card">
+        <h2>Connexion</h2>
+        <div id="errBox"></div>
+        <label>Code d'accès de la classe</label>
+        <input type="text" id="classCode" placeholder="Code donné par ton professeur">
+        <label>Ton identifiant (2 lettres - 2 lettres)</label>
+        <input type="text" id="studentIdInput" placeholder="Ex : PA-LO" maxlength="5">
+        <p class="note">
+          Choisis un identifiant à toi (2 lettres, un tiret, 2 lettres) — pas besoin d'écrire ton prénom ni ton nom.
+          <button class="linklike" onclick="state.screen='rgpd'; state.rgpdFrom='login'; render();">En savoir plus</button>
+        </p>
+        <button class="action" onclick="attemptLogin()">Entrer dans l'atelier →</button>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen='teacherLogin'; render();">Espace professeur</button></div>
+    </div>
+  `;
+  const input = document.getElementById("studentIdInput");
+  input.addEventListener("input", () => {
+    input.value = input.value.toUpperCase().replace(/[^A-Z-]/g, "");
+  });
+}
+
+function validId(raw) {
+  const v = (raw || "").trim().toUpperCase();
+  return /^[A-Z]{2}-[A-Z]{2}$/.test(v) ? v : null;
+}
+
+function attemptLogin() {
+  const code = document.getElementById("classCode").value.trim().toUpperCase();
+  const id = validId(document.getElementById("studentIdInput").value);
+  const errBox = document.getElementById("errBox");
+  if (code !== CLASS_CODE) {
+    errBox.innerHTML = `<div class="error-msg">Code d'accès incorrect.</div>`;
+    return;
+  }
+  if (!id) {
+    errBox.innerHTML = `<div class="error-msg">Identifiant invalide. Format attendu : 2 lettres - 2 lettres (ex : PA-LO).</div>`;
+    return;
+  }
+  state.studentId = id;
+  state.progress = freshProgress(id);
+  state.resultsLog = [];
+  state.coins = 0;
+  state.screen = "home";
+  render();
+}
+
+/* ---------- écran : accueil élève ---------- */
+function renderHome() {
+  const p = state.progress;
+  const validated = levelsValidatedCount(p);
+  const badge = badgeFor(validated);
+  app.innerHTML = `
+    <div class="header"><div class="header-row">
+      <div><h1>L'Atelier des phrases</h1><p class="tagline">Bienvenue, ${state.studentId}.</p></div>
+      <div class="id-badge">${badge} · ${validated}/${LEVELS} maîtrisés</div>
+    </div></div>
+    <div class="wrap">
+      <div class="warn-banner">⚠️ Rien n'est enregistré automatiquement : tes pièces et tes scores disparaissent si tu recharges ou fermes la page.</div>
+      <div class="card">
+        <h2>Mon coffre-fort</h2>
+        <div class="coffer">
+          <div>🔐 Pièces gagnées / perdues</div>
+          <div class="amount ${state.coins >= 0 ? 'positive' : 'negative'}">${state.coins >= 0 ? '+' : ''}${state.coins} 🪙</div>
+        </div>
+        <p style="font-size:12px;color:#777;margin:10px 0 0;">+2 pièces par bonne phrase, −2 par tentative fausse. Le solde peut être négatif.</p>
+      </div>
+      <div class="card">
+        <h2>Construis la phrase</h2>
+        <p style="font-size:13px;color:#666;">Remets les mots dans l'ordre. ${LEVELS} exercices, choisis-les dans l'ordre que tu veux, rejouables autant de fois que tu veux.</p>
+        <button class="action" onclick="goLevels()">🧱 Commencer →</button>
+      </div>
+      <div class="card home-actions">
+        <button class="action secondary" onclick="state.screen='results'; render();">📄 Mes résultats</button>
+        <button class="action secondary" onclick="state.screen='rgpd'; state.rgpdFrom='home'; render();">🔒 Protection des données personnelles</button>
+      </div>
+    </div>
+  `;
+}
+function goLevels() { state.mode = "mode1"; state.screen = "levels"; render(); }
+function logout() { state.screen = "login"; state.studentId = null; state.progress = null; render(); }
+
+/* ---------- écran : sélection de niveau ---------- */
+function renderLevels() {
+  const p = state.progress;
+  const mode = "mode1";
+  let grid = "";
+  for (let l = 1; l <= LEVELS; l++) {
+    const info = levelInfo(l);
+    const attempted = levelAttempted(p, mode, l);
+    const best = levelBest(p, mode, l);
+    grid += `<button class="level-card" onclick="goLevelIntro(${l})">
+      <span>
+        <p class="lc-title" style="margin:0;">${info.title}</p>
+      </span>
+      <span class="lc-side">
+        <span class="lc-dot" style="background:${attempted ? tierColor(best) : 'transparent'}"></span>
+        ${attempted ? "Déjà fait<br>" + best + "%" : "Pas encore fait"}
+      </span>
+    </button>`;
+  }
+  app.innerHTML = `
+    <div class="header"><div class="header-row">
+      <div><h1>Construis la phrase</h1><p class="tagline">Choisis l'exercice de ton choix, dans l'ordre que tu veux.</p></div>
+      <div class="id-badge">${state.studentId}</div>
+      ${coinBadgeHtml()}
+    </div></div>
+    <div class="wrap">
+      <div class="card">
+        <div class="levels-grid">${grid}</div>
+        <p style="font-size:12px;color:#777;margin-top:14px;">Tu peux refaire un exercice autant de fois que tu veux — le point coloré indique ceux déjà faits, avec ton meilleur score.</p>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen='home'; render();">← Retour à l'accueil</button></div>
+    </div>
+  `;
+}
+
+function goLevelIntro(level) {
+  state.level = level;
+  state.screen = "levelIntro";
+  render();
+}
+
+/* ---------- écran : fiche de rappel avant le niveau ---------- */
+function renderLevelIntro() {
+  const levelData = MODE1_DATA.find(l => l.level === state.level);
+  app.innerHTML = `
+    <div class="header"><div class="header-row">
+      <div><h1>Avant de commencer</h1><p class="tagline">${levelInfo(state.level).title}</p></div>
+      <div class="id-badge">${state.studentId}</div>
+    </div></div>
+    <div class="wrap">
+      <div class="card">
+        ${recapContentHtml(state.level)}
+      </div>
+      <div class="card center">
+        <button class="action" onclick="startLevel(${state.level})">Commencer les ${levelData.items.length} phrases →</button>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen='levels'; render();">← Choisir un autre exercice</button></div>
+    </div>
+    ${fabHtml()}
+  `;
+}
+
+function startLevel(level) {
+  state.level = level;
+  state.levelStartCoins = state.coins;
+  const levelData = MODE1_DATA.find(l => l.level === level);
+  state.items = shuffle(levelData.items).map(it => buildOrderItem(it));
+  state.idx = 0;
+  state.correctCount = 0;
+  state.screen = "exercise";
+  render();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function buildOrderItem(it) {
+  return { type: "mode1", tokens: it.tokens, shuffled: shuffle(it.tokens.map((t,i)=>({t,i}))) };
+}
+
+/* ---------- écran : exercice ---------- */
+function renderExercise() {
+  const item = state.items[state.idx];
+  app.innerHTML = `
+    <div class="header"><div class="header-row">
+      <div><h1>Construis la phrase</h1><p class="tagline">${levelInfo(state.level).title}</p></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="id-badge">${state.idx + 1} / ${state.items.length}</div>
+        ${coinBadgeHtml()}
+      </div>
+    </div></div>
+    <div class="wrap">
+      <div class="card" id="exoCard"></div>
+    </div>
+    ${fabHtml()}
+  `;
+  renderOrderExercise(item);
+}
+
+function renderOrderExercise(item) {
+  const card = document.getElementById("exoCard");
+  item.used = item.used || [];
+  const remaining = item.shuffled.filter(w => !item.used.includes(w.i));
+  card.innerHTML = `
+    <div class="answer-zone" id="answerZone">
+      ${item.used.length === 0 ? "<span style='color:#999'>Clique les mots dans l&rsquo;ordre pour reconstruire la phrase.</span>" : ''}
+      ${item.used.map(i => `<span class="tag ${item.tokens[i]==='?'?'q':''}">${item.tokens[i]}</span>`).join("")}
+    </div>
+    <div id="wordBank">
+      ${remaining.map(w => `<span class="tag ${w.t==='?'?'q':''}" onclick="pickWord(${w.i})">${w.t}</span>`).join("")}
+    </div>
+    <div style="margin-top:14px;">
+      <button class="action secondary" onclick="undoWord()" ${(item.used.length===0||item.answered)?"disabled":""}>← Retirer le dernier mot</button>
+      <button class="action" onclick="checkOrder()" ${(remaining.length>0||item.answered)?"disabled":""}>Valider</button>
+    </div>
+    <div id="fbBox"></div>
+  `;
+  if (item.lastWrong && !item.answered) {
+    card.querySelector("#fbBox").innerHTML = feedbackHtml(false, null) +
+      `<button class="action secondary" style="margin-top:10px;" onclick="retryOrder()">↻ Réessayer</button>`;
+  }
+  if (item.answered) {
+    card.querySelector("#fbBox").innerHTML = feedbackHtml(true, null);
+  }
+}
+function pickWord(i) {
+  const item = state.items[state.idx];
+  if (item.answered || item.lastWrong) return;
+  item.used = item.used || [];
+  item.used.push(i);
+  renderOrderExercise(item);
+}
+function undoWord() {
+  const item = state.items[state.idx];
+  if (item.answered || item.lastWrong) return;
+  item.used.pop();
+  renderOrderExercise(item);
+}
+function checkOrder() {
+  const item = state.items[state.idx];
+  const built = item.used.map(i => item.tokens[i]).join(" ");
+  const ok = built === item.tokens.join(" ");
+  if (ok) {
+    item.answered = true;
+    state.coins += 2;
+    state.correctCount++;
+    renderOrderExercise(item);
+    setTimeout(() => nextItem(), 900);
+  } else {
+    item.lastWrong = true;
+    state.coins -= 2;
+    renderOrderExercise(item);
+  }
+}
+function retryOrder() {
+  const item = state.items[state.idx];
+  item.lastWrong = false;
+  item.used = [];
+  item.shuffled = shuffle(item.tokens.map((t,i)=>({t,i})));
+  renderOrderExercise(item);
+}
+
+function feedbackHtml(ok) {
+  return `<div class="feedback ${ok ? 'ok' : 'ko'}">${ok ? '✔ Correct' : '✘ Incorrect'}</div>`;
+}
+function nextItem() {
+  if (state.idx < state.items.length - 1) { state.idx++; render(); }
+  else finishLevel();
+}
+
+function finishLevel() {
+  const pct = Math.round((state.correctCount / state.items.length) * 100);
+  const p = state.progress;
+  if (!p[state.mode][state.level]) p[state.mode][state.level] = { best: pct, attempts: 1 };
+  else { p[state.mode][state.level].best = Math.max(p[state.mode][state.level].best, pct); p[state.mode][state.level].attempts++; }
+  state.resultsLog.push({
+    mode: state.mode,
+    level: state.level,
+    score: state.correctCount,
+    total: state.items.length,
+    pct,
+    time: new Date().toLocaleString("fr-FR"),
+  });
+  state.screen = "recap";
+  state.lastPct = pct;
+  render();
+}
+
+/* ---------- écran : récapitulatif ---------- */
+function renderRecap() {
+  const pct = state.lastPct;
+  const delta = state.coins - state.levelStartCoins;
+  app.innerHTML = `
+    <div class="header"><div class="header-row">
+      <div><h1>Exercice terminé !</h1><p class="tagline">${levelInfo(state.level).title}</p></div>
+    </div></div>
+    <div class="wrap">
+      <div class="card center">
+        <h2>Score : ${state.correctCount}/${state.items.length} (${pct}%)</h2>
+        <p>Sur ce niveau : <strong>${delta >= 0 ? '+' : ''}${delta} 🪙</strong></p>
+        <div class="coffer" style="margin:14px 0;">
+          <div class="amount ${state.coins >= 0 ? 'positive' : 'negative'}" style="font-size:26px;">Coffre-fort : ${state.coins >= 0 ? '+' : ''}${state.coins} 🪙</div>
+        </div>
+        <p>${pct >= 50 ? "Bien joué, cet exercice est validé !" : "Score en dessous de 50% — tu peux le refaire quand tu veux."}</p>
+        <div style="margin-top:18px;">
+          <button class="action secondary" onclick="startLevel(${state.level})">↻ Refaire cet exercice</button>
+          <button class="action" onclick="state.screen='levels'; render();">Choisir un autre exercice</button>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="linklike" onclick="state.screen='results'; render();">📄 Voir mes résultats</button>
+        </div>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen='home'; render();">← Retour à l'accueil</button></div>
+    </div>
+    ${fabHtml()}
+  `;
+}
+
+/* ---------- export résultats : impression native du navigateur ---------- */
+function printResults() {
+  window.print();
+}
+
+/* ---------- espace professeur ---------- */
+function renderTeacherLogin() {
+  app.innerHTML = `
+    <div class="header"><div class="header-row"><div><h1>Espace professeur</h1></div></div></div>
+    <div class="wrap">
+      <div class="card">
+        <div id="errBox2"></div>
+        <label>Code professeur</label>
+        <input type="text" id="teacherCode" placeholder="Code">
+        <button class="action" onclick="attemptTeacherLogin()">Entrer</button>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen='login'; render();">← Retour</button></div>
+    </div>
+  `;
+}
+function attemptTeacherLogin() {
+  const code = document.getElementById("teacherCode").value.trim();
+  if (code !== TEACHER_CODE) {
+    document.getElementById("errBox2").innerHTML = `<div class="error-msg">Code incorrect.</div>`;
+    return;
+  }
+  state.screen = "teacher";
+  render();
+}
+function renderTeacher() {
+  app.innerHTML = `
+    <div class="header"><div class="header-row"><div><h1>Espace professeur</h1></div></div></div>
+    <div class="wrap">
+      <div class="card center">
+        <h2>Code d'accès élèves</h2>
+        <div class="id-preview" style="font-size:22px;display:inline-block;">${CLASS_CODE}</div>
+        <p style="font-size:13px;color:#666;margin-top:14px;">
+          Aucune donnée élève n'est enregistrée par l'application : chaque élève garde ses résultats
+          sur son propre appareil, uniquement le temps de la session en cours, et peut t'imprimer ou
+          t'envoyer une capture de ses résultats.
+        </p>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen='login'; render();">← Retour</button></div>
+    </div>
+  `;
+}
+
+/* ---------- écran : mes résultats ---------- */
+function renderResults() {
+  const log = state.resultsLog;
+  let rows = log.map(r => `<tr><td>${r.time}</td><td>${levelInfo(r.level).title}</td><td>${r.score}/${r.total}</td><td>${r.pct}%</td></tr>`).join("");
+  app.innerHTML = `
+    <div class="header no-print"><div class="header-row">
+      <div><h1>Mes résultats</h1><p class="tagline">${state.studentId}</p></div>
+    </div></div>
+    <div class="wrap">
+      <div class="card" id="printArea">
+        <p style="font-family:'IBM Plex Mono',monospace;font-size:12px;">L'Atelier des phrases — Résultats de ${state.studentId}</p>
+        ${log.length === 0 ? "<p>Aucun exercice terminé pour l'instant.</p>" : `
+        <table class="res">
+          <thead><tr><th>Date/heure</th><th>Exercice</th><th>Score</th><th>%</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`}
+        <p style="margin-top:10px;">Solde du coffre-fort : ${state.coins >= 0 ? '+' : ''}${state.coins} 🪙</p>
+        <button class="action no-print" style="margin-top:16px;" onclick="printResults()">🖨️ Imprimer / Enregistrer en PDF</button>
+        <p class="no-print" style="font-size:12px;color:#888;margin-top:14px;">
+          Utilise "Enregistrer au format PDF" dans la fenêtre d'impression de ton navigateur. Ces résultats ne sont
+          pas enregistrés dans l'application : fais-le avant de quitter la page.
+        </p>
+      </div>
+      <div class="footer-link no-print"><button class="linklike" onclick="state.screen='home'; render();">← Retour à l'accueil</button></div>
+    </div>
+  `;
+}
+
+/* ---------- écran : protection des données personnelles ---------- */
+function renderRgpd() {
+  app.innerHTML = `
+    <div class="header"><div class="header-row"><div><h1>Protection des données personnelles</h1></div></div></div>
+    <div class="wrap">
+      <div class="card rgpd-box">
+        <p>Cette application est un outil pédagogique développé pour un usage en classe.</p>
+        <ul>
+          <li>Aucune donnée n'est transmise à un serveur externe : toutes les informations (identifiant, réponses, score) restent uniquement dans la mémoire de votre navigateur, le temps de la partie en cours.</li>
+          <li>Aucun cookie tiers, aucun traceur publicitaire, aucun appel à une API externe n'est utilisé.</li>
+          <li>La seule donnée saisie est un identifiant que vous choisissez vous-même, au format XX-YY (2 lettres, un tiret, 2 lettres) — aucun prénom ni nom n'est jamais demandé ou collecté — ainsi que vos réponses aux exercices.</li>
+          <li>Ces données ne sont jamais sauvegardées : elles disparaissent automatiquement si vous rechargez ou fermez la page. Pensez à imprimer ou enregistrer vos résultats en PDF (via la fonction d'impression du navigateur) avant de quitter l'application.</li>
+          <li>Cette impression se fait entièrement dans votre navigateur ; le document n'est envoyé à personne automatiquement. C'est à vous de le transmettre à votre professeur.</li>
+        </ul>
+      </div>
+      <div class="footer-link"><button class="linklike" onclick="state.screen = state.rgpdFrom==='login' ? 'login' : 'home'; render();">← Retour</button></div>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
